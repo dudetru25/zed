@@ -612,6 +612,13 @@ mod tests {
                 b"\x90\x01\x00\x00\x00\x00\x00\x00{\"__metadata__\"",
                 "safetensors",
             ),
+            (b"RIFF\x00\x00\x00\x00WAVE", "WAV"),
+            (b"RIFF\x00\x00\x00\x00AVI ", "AVI"),
+            (b"OggS\x00\x02", "OGG"),
+            (b"fLaC\x00\x00", "FLAC"),
+            (b"ID3\x03\x00", "MP3 ID3v2"),
+            (b"\xFF\xFB\x90\x00", "MP3 MPEG1 Layer3"),
+            (b"\xFF\xF3\x90\x00", "MP3 MPEG2 Layer3"),
         ];
         for (header, label) in cases {
             let mut bytes = header.to_vec();
@@ -1021,29 +1028,6 @@ mod tests {
         bytes.truncate(FILE_ANALYSIS_BYTES);
 
         assert_eq!(analyze_byte_content(&bytes), ByteContent::Utf16Be);
-    }
-
-    #[test]
-    fn test_known_binary_headers() {
-        let cases: &[(&[u8], &str)] = &[
-            (b"RIFF\x00\x00\x00\x00WAVE", "WAV"),
-            (b"RIFF\x00\x00\x00\x00AVI ", "AVI"),
-            (b"OggS\x00\x02", "OGG"),
-            (b"fLaC\x00\x00", "FLAC"),
-            (b"ID3\x03\x00", "MP3 ID3v2"),
-            (b"\xFF\xFB\x90\x00", "MP3 MPEG1 Layer3"),
-            (b"\xFF\xF3\x90\x00", "MP3 MPEG2 Layer3"),
-        ];
-
-        for (header, label) in cases {
-            let mut bytes = header.to_vec();
-            bytes.resize(FILE_ANALYSIS_BYTES, 0x41); // pad with 'A'
-            assert_eq!(
-                analyze_byte_content(&bytes),
-                ByteContent::Binary,
-                "{label} should be detected as Binary"
-            );
-        }
     }
 
     struct ShortReads<R> {
